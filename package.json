@@ -1,0 +1,35 @@
+{
+  "name": "ts-bknd",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abhishekpandey-001/ts-bknd.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/abhishekpandey-001/ts-bknd/issues"
+  },
+  "homepage": "https://github.com/abhishekpandey-001/ts-bknd#readme",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "minimatch": "^11.0.10"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
