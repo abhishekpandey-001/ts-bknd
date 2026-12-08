@@ -22,6 +22,7 @@
   },
   "homepage": "https://github.com/abhishekpandey-001/ts-bknd#readme",
   "devDependencies": {
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "tsx": "^4.23.15",
@@ -36,6 +37,7 @@
   "dependencies": {
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "mongoose": "^9.13.2"
   }
 }
