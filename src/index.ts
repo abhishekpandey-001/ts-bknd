@@ -2,8 +2,11 @@ import "dotenv/config";
 import express, { Express, Request, Response } from "express";
 import cors from "cors";
 import { connectDb } from "./utils/db";
+import routes from "./routes";
+import morgan from "morgan";
 
 const app: Express = express();
+app.use(morgan("dev"));
 
 // Middlewares
 app.use(
@@ -17,6 +20,8 @@ app.use(express.json());
 app.get("/", (req: Request, res: Response) => {
   res.json({ success: true, message: "Server is running" });
 });
+
+app.use("/api", routes);
 
 const PORT = process.env.PORT || 5000;
 
