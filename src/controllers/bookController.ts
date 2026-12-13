@@ -49,7 +49,7 @@ export const addBook = async (req: Request, res: Response) => {
 };
 
 // Updating a book
-export const updateBooks = async (req: Request, res: Response) => {
+export const updateBook = async (req: Request, res: Response) => {
   const { id } = req.params;
   const { name, publishYear, description, author } = req.body;
 
@@ -86,6 +86,33 @@ export const updateBooks = async (req: Request, res: Response) => {
       error instanceof Error &&
       (error.name === "ValidationError" || error.name === "CastError")
     ) {
+      return res.status(400).json({ success: false, message: errorMessage });
+    }
+
+    return res.status(500).json({ success: false, message: errorMessage });
+  }
+};
+
+// Deleting a book
+export const deleteBook = async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  try {
+    const book = await Book.findByIdAndDelete(id);
+
+    if (!book) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Book Not Found" });
+    }
+
+    return res
+      .status(200)
+      .json({ success: true, message: "Book Deleted Successfully" });
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+
+    if (error instanceof Error && error.name === "CastError") {
       return res.status(400).json({ success: false, message: errorMessage });
     }
 
