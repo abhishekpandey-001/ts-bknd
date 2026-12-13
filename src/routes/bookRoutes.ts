@@ -1,10 +1,9 @@
-import {Request, Response, Router} from "express";
+import { Request, Response, Router } from "express";
+import { addBook, getBooks } from "../controllers/bookController";
 
 const bookRouter = Router();
 
-bookRouter.get("/get-books", (req:Request, res:Response)=>{
-    res.send({success: true, message: "No books found"})
-})
-
+bookRouter.get("/get-books", getBooks);
+bookRouter.post("/add-book", addBook);
 
 export default bookRouter;

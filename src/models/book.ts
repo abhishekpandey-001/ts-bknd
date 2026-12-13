@@ -1,35 +1,39 @@
-import mongoose from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
-const bookSchema = new mongoose.Schema(
+interface IBook {
+  name: string;
+  author: string;
+  publishYear: number;
+  description: string;
+}
+
+const bookSchema = new Schema<IBook>(
   {
     name: {
       type: String,
-      required: [true, "Book name is required"],
+      required: true,
       trim: true,
     },
     author: {
       type: String,
-      required: [true, "Author name is required"],
+      required: true,
       trim: true,
     },
     publishYear: {
       type: Number,
-      required: [true, "Publish year is required"],
-      min: [1000, "Publish year looks too early"],
-      max: [
-        new Date().getFullYear() + 1,
-        "Publish year cannot be in the future",
-      ],
+      required: true,
+      min: 1000,
+      max: new Date().getFullYear() + 1,
     },
     description: {
       type: String,
-      required: [true, "Description is required"],
+      required: true,
       trim: true,
     },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 
-const Book = mongoose.models.Book || mongoose.model("Book", bookSchema);
+const Book = mongoose.models.Book || mongoose.model<IBook>("Book", bookSchema);
 
-export default Book;
+export { Book, IBook };
