@@ -1,0 +1,74 @@
+import { Request, Response } from "express";
+import { User } from "../models/user";
+
+export const signUp = async (req: Request, res: Response) => {
+  const { name, email, phone, username, password, role } = req.body;
+
+  try {
+    if (!name || !email || !phone || !username || !password) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Please fill all the fields" });
+    }
+
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const normalizedUsername = String(username).trim().toLowerCase();
+
+    const existingUser = await User.findOne({
+      $or: [{ email: normalizedEmail }, { username: normalizedUsername }],
+    });
+
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: "User already exists, please login",
+      });
+    }
+
+    const safeRole = role === "creator" ? "creator" : "visitor";
+
+    const createdUser = await User.create({
+      name: String(name).trim(),
+      email: normalizedEmail,
+      phone: String(phone).trim(),
+      username: normalizedUsername,
+      password,
+      role: safeRole,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "User Created",
+      data: {
+        id: createdUser._id,
+        name: createdUser.name,
+        email: createdUser.email,
+        phone: createdUser.phone,
+        username: createdUser.username,
+        role: createdUser.role,
+      },
+    });
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      (error as { code?: number }).code === 11000
+    ) {
+      return res
+        .status(409)
+        .json({ success: false, message: "Email or username already in use" });
+    }
+
+    if (
+      error instanceof Error &&
+      (error.name === "ValidationError" || error.name === "CastError")
+    ) {
+      return res.status(400).json({ success: false, message: errorMessage });
+    }
+
+    return res.status(500).json({ success: false, message: errorMessage });
+  }
+};
