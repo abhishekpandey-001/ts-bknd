@@ -82,3 +82,18 @@ export const signUp = async (req: Request, res: Response) => {
     return res.status(500).json({ success: false, message: errorMessage });
   }
 };
+
+export const login = async(req: Request, res:Response) =>{
+  const {email, username, password} = req.body;
+  try {
+    if((!email && !username) || !password){
+      return res.status(400).json({success: false, message: "Please enter valid credentials"})
+    }
+
+    
+
+  } catch (error:unknown) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    return res.status(500).json({success: false, message: errorMessage})
+  }
+}
