@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { User } from "../models/user";
+import bcrypt from "bcrypt";
 
 export const signUp = async (req: Request, res: Response) => {
   const { name, email, phone, username, password, role } = req.body;
@@ -9,6 +10,12 @@ export const signUp = async (req: Request, res: Response) => {
       return res
         .status(400)
         .json({ success: false, message: "Please fill all the fields" });
+    }
+
+    if (typeof password !== "string") {
+      return res
+        .status(400)
+        .json({ success: false, message: "The password must be a string" });
     }
 
     const normalizedEmail = String(email).trim().toLowerCase();
@@ -25,6 +32,9 @@ export const signUp = async (req: Request, res: Response) => {
       });
     }
 
+    //Password hashing and security
+    const securedPassword = await bcrypt.hash(password, 10);
+
     const safeRole = role === "creator" ? "creator" : "visitor";
 
     const createdUser = await User.create({
@@ -32,7 +42,7 @@ export const signUp = async (req: Request, res: Response) => {
       email: normalizedEmail,
       phone: String(phone).trim(),
       username: normalizedUsername,
-      password,
+      password: securedPassword,
       role: safeRole,
     });
 
