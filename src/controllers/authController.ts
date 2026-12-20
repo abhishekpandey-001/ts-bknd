@@ -83,17 +83,52 @@ export const signUp = async (req: Request, res: Response) => {
   }
 };
 
-export const login = async(req: Request, res:Response) =>{
-  const {email, username, password} = req.body;
+export const login = async (req: Request, res: Response) => {
+  const { email, username, password } = req.body;
   try {
-    if((!email && !username) || !password){
-      return res.status(400).json({success: false, message: "Please enter valid credentials"})
+    if ((!email && !username) || !password) {
+      return res
+        .status(404)
+        .json({ success: true, message: "Please try with email or username" });
     }
 
-    
+    if (typeof password !== "string") {
+      return res
+        .status(400)
+        .json({ success: false, message: "Password must be a string" });
+    }
 
-  } catch (error:unknown) {
+    const conditions: Record<string, string>[] = [];
+
+    if (email) {
+      conditions.push({ email: String(email).trim().toLowerCase() });
+    }
+
+    if (username) {
+      conditions.push({ username: String(username).trim().toLowerCase() });
+    }
+
+    const user = await User.findOne({ $or: conditions }).select("+password");
+
+    if (!user) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Invalid Credentials" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Logged in Successfully!",
+      data: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        username: user.username,
+        role: user.role,
+      },
+    });
+  } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    return res.status(500).json({success: false, message: errorMessage})
+    return res.status(500).json({ success: false, message: errorMessage });
   }
-}
+};
