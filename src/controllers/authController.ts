@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { User } from "../models/user";
 import bcrypt from "bcrypt";
+import jwt, { Secret } from "jsonwebtoken";
 
 export const signUp = async (req: Request, res: Response) => {
   const { name, email, phone, username, password, role } = req.body;
@@ -85,11 +86,12 @@ export const signUp = async (req: Request, res: Response) => {
 
 export const login = async (req: Request, res: Response) => {
   const { email, username, password } = req.body;
+
   try {
     if ((!email && !username) || !password) {
       return res
-        .status(404)
-        .json({ success: true, message: "Please try with email or username" });
+        .status(400)
+        .json({ success: false, message: "Please try with email or username" });
     }
 
     if (typeof password !== "string") {
@@ -112,21 +114,52 @@ export const login = async (req: Request, res: Response) => {
 
     if (!user) {
       return res
-        .status(404)
+        .status(401)
         .json({ success: false, message: "Invalid Credentials" });
     }
 
-    return res.status(200).json({
-      success: true,
-      message: "Logged in Successfully!",
-      data: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        username: user.username,
-        role: user.role,
-      },
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid Credentials" });
+    }
+
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      return res
+        .status(500)
+        .json({ success: false, message: "JWT secret is not configured" });
+    }
+
+    const payload = {
+      id: user._id.toString(),
+      role: user.role,
+    };
+
+    const token = jwt.sign(payload, secret as Secret, {
+      expiresIn: "1h",
     });
+
+    return res
+      .status(200)
+      .cookie("token", token, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        maxAge: 60 * 60 * 1000,
+      })
+      .json({
+        success: true,
+        message: "Logged in Successfully!",
+        data: {
+          id: user._id,
+          name: user.name,
+          email: user.email,
+          username: user.username,
+          role: user.role,
+        },
+      });
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     return res.status(500).json({ success: false, message: errorMessage });
