@@ -9,11 +9,11 @@
     // See also https://aka.ms/tsconfig/module
     "module": "commonjs",
     "target": "es6",
-    "types": [],
 
     // Recommended Options
     "strict": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
-  }
+  },
+  "include": ["src/**/*"]
 }

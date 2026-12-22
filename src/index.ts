@@ -4,6 +4,7 @@ import cors from "cors";
 import { connectDb } from "./utils/db";
 import routes from "./routes";
 import morgan from "morgan";
+import cookieParser from "cookie-parser";
 
 const app: Express = express();
 app.use(morgan("dev"));
@@ -11,10 +12,12 @@ app.use(morgan("dev"));
 // Middlewares
 app.use(
   cors({
-    origin: process.env.HOST_url || "*",
+    origin: process.env.HOST_URL,
+    credentials: true
   }),
 );
 app.use(express.json());
+app.use(cookieParser());
 
 // Health Check
 app.get("/", (req: Request, res: Response) => {
