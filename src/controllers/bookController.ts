@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { Book } from "../models/book";
+import { ROLES } from "../utils/roles";
 
 // Getting books
 export const getBooks = async (req: Request, res: Response) => {
@@ -24,10 +25,10 @@ export const getBooks = async (req: Request, res: Response) => {
 
 // Adding a book
 export const addBook = async (req: Request, res: Response) => {
-  if (req.role !== "creator") {
+  if (req.role !== ROLES.creator && req.role !== ROLES.admin) {
     return res.status(403).json({
       success: false,
-      message: "Access is only limited to the creator",
+      message: "Access is only limited to creators and admins",
     });
   }
 
