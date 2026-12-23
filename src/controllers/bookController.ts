@@ -24,6 +24,13 @@ export const getBooks = async (req: Request, res: Response) => {
 
 // Adding a book
 export const addBook = async (req: Request, res: Response) => {
+  if (req.role !== "creator") {
+    return res.status(403).json({
+      success: false,
+      message: "Access is only limited to the creator",
+    });
+  }
+
   const { name, author, description, publishYear } = req.body;
 
   try {
