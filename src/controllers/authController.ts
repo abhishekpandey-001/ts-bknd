@@ -165,3 +165,22 @@ export const login = async (req: Request, res: Response) => {
     return res.status(500).json({ success: false, message: errorMessage });
   }
 };
+
+export const logout = async (req: Request, res: Response) => {
+  try {
+    return res
+      .status(200)
+      .clearCookie("token", {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+      })
+      .json({
+        success: true,
+        message: "Logged out successfully!",
+      });
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    return res.status(500).json({ success: false, message: errorMessage });
+  }
+};

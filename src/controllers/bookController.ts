@@ -6,7 +6,8 @@ import { ROLES } from "../utils/roles";
 export const getBooks = async (req: Request, res: Response) => {
   try {
     const bookListing = await Book.find();
-    if (!bookListing) {
+
+    if (bookListing.length === 0) {
       return res
         .status(404)
         .json({ success: false, message: "No books found" });
@@ -58,6 +59,13 @@ export const addBook = async (req: Request, res: Response) => {
 
 // Updating a book
 export const updateBook = async (req: Request, res: Response) => {
+  if (req.role !== ROLES.admin) {
+    return res.status(403).json({
+      success: false,
+      message: "You don't have the permission to update a book",
+    });
+  }
+
   const { id } = req.params;
   const { name, publishYear, description, author } = req.body;
 
@@ -103,6 +111,12 @@ export const updateBook = async (req: Request, res: Response) => {
 
 // Deleting a book
 export const deleteBook = async (req: Request, res: Response) => {
+  if (req.role !== ROLES.admin) {
+    return res.status(403).json({
+      success: false,
+      message: "You don't have the permission to delete a book",
+    });
+  }
   const { id } = req.params;
 
   try {
